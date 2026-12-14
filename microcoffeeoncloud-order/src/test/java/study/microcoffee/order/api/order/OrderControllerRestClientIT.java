@@ -35,7 +35,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.util.function.ThrowingConsumer;
 import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -47,11 +46,9 @@ import study.microcoffee.jwttest.oidcprovider.model.BearerToken;
 import study.microcoffee.jwttest.oidcprovider.model.ProviderMetadata;
 import study.microcoffee.order.api.order.model.OrderModel;
 import study.microcoffee.order.consumer.creditrating.BasicRestClientCreditRatingConsumer;
-import study.microcoffee.order.consumer.creditrating.BasicRestTemplateCreditRatingConsumer;
 import study.microcoffee.order.consumer.creditrating.BasicWebClientCreditRatingConsumer;
 import study.microcoffee.order.consumer.creditrating.CreditRating;
 import study.microcoffee.order.consumer.creditrating.Resilience4JRestClientCreditRatingConsumer;
-import study.microcoffee.order.consumer.creditrating.Resilience4JRestTemplateCreditRatingConsumer;
 import study.microcoffee.order.consumer.creditrating.Resilience4JWebClientCreditRatingConsumer;
 import study.microcoffee.order.domain.DrinkType;
 import tools.jackson.databind.json.JsonMapper;
@@ -108,7 +105,7 @@ class OrderControllerRestClientIT {
     private RestClient restClient;
 
     @BeforeAll
-    static void beforeAll() throws Exception {
+    static void beforeAll() {
         wireMockServer.start();
 
         // Client-side configuration (default port is 8080)
@@ -124,7 +121,7 @@ class OrderControllerRestClientIT {
     }
 
     @BeforeEach
-    void beforeEach() throws Exception {
+    void beforeEach() {
         restClient = RestClient.builder().baseUrl("http://localhost:" + serverPort).build();
 
         stubWireMockTokenResponse();
@@ -288,15 +285,13 @@ class OrderControllerRestClientIT {
 
     @SuppressWarnings("unused")
     private boolean isBasicConsumer() {
-        return OrderController.CREDIT_RATING_CONSUMER.equals(BasicRestTemplateCreditRatingConsumer.CONSUMER_TYPE)
-            || OrderController.CREDIT_RATING_CONSUMER.equals(BasicRestClientCreditRatingConsumer.CONSUMER_TYPE)
+        return OrderController.CREDIT_RATING_CONSUMER.equals(BasicRestClientCreditRatingConsumer.CONSUMER_TYPE)
             || OrderController.CREDIT_RATING_CONSUMER.equals(BasicWebClientCreditRatingConsumer.CONSUMER_TYPE);
     }
 
     @SuppressWarnings("unused")
     private boolean isResilience4jConsumer() {
-        return OrderController.CREDIT_RATING_CONSUMER.equals(Resilience4JRestTemplateCreditRatingConsumer.CONSUMER_TYPE)
-            || OrderController.CREDIT_RATING_CONSUMER.equals(Resilience4JRestClientCreditRatingConsumer.CONSUMER_TYPE)
+        return OrderController.CREDIT_RATING_CONSUMER.equals(Resilience4JRestClientCreditRatingConsumer.CONSUMER_TYPE)
             || OrderController.CREDIT_RATING_CONSUMER.equals(Resilience4JWebClientCreditRatingConsumer.CONSUMER_TYPE);
     }
 
@@ -345,16 +340,10 @@ class OrderControllerRestClientIT {
     }
 
     /**
-     * Test configuration that uses basic RestTemplate/RestClient/WebClient beans because Discovery-aware beans cannot be used
-     * without Eureka.
+     * Test configuration that uses basic RestClient/WebClient beans because Discovery-aware beans cannot be used without Eureka.
      */
     @TestConfiguration
     static class TestConfig {
-
-        @Bean
-        public RestTemplate discoveryRestTemplate(@Qualifier("basicRestTemplate") RestTemplate restTemplate) {
-            return restTemplate;
-        }
 
         @Bean
         public RestClient.Builder discoveryRestClientBuilder(

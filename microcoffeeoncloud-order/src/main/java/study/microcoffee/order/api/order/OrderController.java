@@ -47,10 +47,8 @@ public class OrderController {
     /**
      * Defines which {@link CreditRatingConsumer} implementation to use.
      * <ul>
-     * <li>BasicRestTemplateCreditRatingConsumer</li>
      * <li>BasicRestClientCreditRatingConsumer</li>
      * <li>BasicWebClientCreditRatingConsumer</li>
-     * <li>Resilience4JRestTemplateCreditRatingConsumer</li>
      * <li>Resilience4JRestClientCreditRatingConsumer</li>
      * <li>Resilience4JWebClientCreditRatingConsumer</li>
      * </ul>
@@ -59,7 +57,7 @@ public class OrderController {
 
     private static final int MINIMUM_CREDIT_RATING = 50;
 
-    private Logger logger = LoggerFactory.getLogger(OrderController.class);
+    private final Logger logger = LoggerFactory.getLogger(OrderController.class);
 
     private OrderRepository orderRepository;
 

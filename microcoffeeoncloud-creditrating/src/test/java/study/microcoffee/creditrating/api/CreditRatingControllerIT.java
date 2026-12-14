@@ -13,17 +13,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
@@ -45,7 +43,7 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource("/application-test.properties")
 @DirtiesContext
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 class CreditRatingControllerIT {
 
     private static final int WIREMOCK_PORT = 9999;
@@ -62,7 +60,7 @@ class CreditRatingControllerIT {
     private static WireMockServer wireMockServer = new WireMockServer(WireMockConfiguration.options().port(WIREMOCK_PORT));
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restClient;
 
     @BeforeAll
     static void beforeAll() {
@@ -93,13 +91,15 @@ class CreditRatingControllerIT {
             .withClaim("scope", "creditrating") //
             .sign(TestTokens.Access.algorithm());
 
-        HttpEntity<Void> entity = createHttpEntity(accessToken);
+        EntityExchangeResult<CreditRating> result = restClient.get() //
+            .uri(SERVICE_PATH, CUSTOMER_ID) //
+            .headers(headers -> headers.addAll(createHeaders(accessToken))) //
+            .exchange() //
+            .expectBody(CreditRating.class) //
+            .returnResult();
 
-        ResponseEntity<CreditRating> response = restTemplate.exchange(SERVICE_PATH, HttpMethod.GET, entity, CreditRating.class,
-            CUSTOMER_ID);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getRating()).isEqualTo(70);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
+        assertThat(result.getResponseBody().getRating()).isEqualTo(70);
     }
 
     @Test
@@ -108,12 +108,14 @@ class CreditRatingControllerIT {
             .withClaim("scope", "creditrating") //
             .sign(TestTokens.Access.algorithm());
 
-        HttpEntity<Void> entity = createHttpEntity(accessToken);
+        EntityExchangeResult<CreditRating> result = restClient.get() //
+            .uri(SERVICE_PATH, CUSTOMER_ID) //
+            .headers(headers -> headers.addAll(createHeaders(accessToken))) //
+            .exchange() //
+            .expectBody(CreditRating.class) //
+            .returnResult();
 
-        ResponseEntity<CreditRating> response = restTemplate.exchange(SERVICE_PATH, HttpMethod.GET, entity, CreditRating.class,
-            CUSTOMER_ID);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
@@ -122,31 +124,37 @@ class CreditRatingControllerIT {
             .withAudience("creditrating") //
             .sign(TestTokens.Access.algorithm());
 
-        HttpEntity<Void> entity = createHttpEntity(accessToken);
+        EntityExchangeResult<CreditRating> result = restClient.get() //
+            .uri(SERVICE_PATH, CUSTOMER_ID) //
+            .headers(headers -> headers.addAll(createHeaders(accessToken))) //
+            .exchange() //
+            .expectBody(CreditRating.class) //
+            .returnResult();
 
-        ResponseEntity<CreditRating> response = restTemplate.exchange(SERVICE_PATH, HttpMethod.GET, entity, CreditRating.class,
-            CUSTOMER_ID);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test
     void getCreditRatingWhenExpiredTokenShouldReturn401() {
-        HttpEntity<Void> entity = createHttpEntity(TestTokens.Access.expired());
+        String accessToken = TestTokens.Access.expired();
 
-        ResponseEntity<CreditRating> response = restTemplate.exchange(SERVICE_PATH, HttpMethod.GET, entity, CreditRating.class,
-            CUSTOMER_ID);
+        EntityExchangeResult<CreditRating> result = restClient.get() //
+            .uri(SERVICE_PATH, CUSTOMER_ID) //
+            .headers(headers -> headers.addAll(createHeaders(accessToken))) //
+            .exchange() //
+            .expectBody(CreditRating.class) //
+            .returnResult();
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     /**
-     * Creates an HttpEntity object with required headers.
+     * Creates an HttpHeaders object with required headers.
      */
-    private HttpEntity<Void> createHttpEntity(String accessToken) {
+    private HttpHeaders createHeaders(String accessToken) {
         HttpHeaders headers = new HttpHeaders();
         headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
-        return new HttpEntity<>(headers);
+        return headers;
     }
 
     /**
