@@ -25,6 +25,8 @@ public class ForwardedHeaderFilterConfig {
     }
 
     private ForwardedHeaderFilter createForwardedHeaderFilter() {
-        return new ForwardedHeaderFilter();
+        ForwardedHeaderFilter filter = new ForwardedHeaderFilter(false);
+        filter.setUseForwardedPrefix(true);
+        return filter;
     }
 }

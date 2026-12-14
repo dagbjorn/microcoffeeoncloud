@@ -14,7 +14,7 @@
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
 
-        <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <!--
             Keep keytool-maven-plugin 1.7. Version 2.0.2 has an issue with import of keystore
             from PKCS to JKS.

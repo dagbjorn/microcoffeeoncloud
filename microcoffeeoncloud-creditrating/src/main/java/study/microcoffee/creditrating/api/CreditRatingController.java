@@ -34,7 +34,7 @@ import study.microcoffee.creditrating.domain.CreditRating;
 @SuppressWarnings("squid:S1135") // Allow TODOs
 public class CreditRatingController {
 
-    private Logger logger = LoggerFactory.getLogger(CreditRatingController.class);
+    private final Logger logger = LoggerFactory.getLogger(CreditRatingController.class);
 
     @Value("#{serviceBehaviorFactory.createServiceBehavior()}")
     public ServiceBehavior serviceBehavior;
