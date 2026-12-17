@@ -14,12 +14,12 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
 
-        <gatling.version>3.16.1</gatling.version>
-        <gatling-jdbc-java.version>3.16.1.1</gatling-jdbc-java.version>
+        <gatling.version>3.17.0</gatling.version>
+        <gatling-jdbc-java.version>3.17.0</gatling-jdbc-java.version>
         <json4s-jackson.version>4.0.7</json4s-jackson.version>
 
         <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
-        <gatling-maven-plugin.version>4.22.4</gatling-maven-plugin.version>
+        <gatling-maven-plugin.version>4.23.0</gatling-maven-plugin.version>
         <scala-maven-plugin.version>4.10.2</scala-maven-plugin.version>
     </properties>
 
