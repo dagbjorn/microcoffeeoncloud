@@ -20,7 +20,7 @@
 
         <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
         <gatling-maven-plugin.version>4.23.0</gatling-maven-plugin.version>
-        <scala-maven-plugin.version>4.10.2</scala-maven-plugin.version>
+        <scala-maven-plugin.version>4.10.3</scala-maven-plugin.version>
     </properties>
 
     <dependencies>
